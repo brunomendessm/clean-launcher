@@ -6,8 +6,8 @@
     <string name="settings">Ajustes</string>
     <string name="background">Fondo</string>
     <string name="network">Red</string>
-    <string name="move_left">Mover a la izquierda</string>
-    <string name="move_right">Mover a la derecha</string>
+    <string name="reorder">Ordenar</string>
+    <string name="reorder_hint">◀ ▶ para mover · OK para terminar</string>
     <string name="remove_from_home">Quitar de inicio</string>
     <string name="add_to_home">Añadir a inicio</string>
     <string name="app_info">Información de la app</string>

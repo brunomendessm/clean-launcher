@@ -14,7 +14,7 @@ cover art for *Continue watching*.
   Long-press OK on any app to move it, remove it or add it from *All apps*.
 - **Continue watching**: what you were watching in your TV apps (the system *Watch Next* list), with cover,
   app badge, progress and episode. OK resumes playback in that app. Can be turned off in *Interface*.
-- **Quick top bar**: *Apps*, Play Store, settings and network status: bare monochrome icons with a soft shadow.
+- **Quick top bar**: *Apps*, settings and network status: bare monochrome icons with a soft shadow.
 - **Settings side panel**: *Background*, *Interface* (1 or 2 rows of apps) and Android settings, with soft page transitions.
 - **Any language**: dates and times follow the system locale. UI strings in English, Portuguese and Spanish;
   translations welcome (`res/values-xx/strings.xml`).

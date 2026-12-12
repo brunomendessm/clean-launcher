@@ -6,8 +6,8 @@
     <string name="settings">Configurações</string>
     <string name="background">Fundo</string>
     <string name="network">Rede</string>
-    <string name="move_left">Mover para a esquerda</string>
-    <string name="move_right">Mover para a direita</string>
+    <string name="reorder">Ordenar</string>
+    <string name="reorder_hint">◀ ▶ para mover · OK para concluir</string>
     <string name="remove_from_home">Remover da tela inicial</string>
     <string name="add_to_home">Adicionar à tela inicial</string>
     <string name="app_info">Informações do app</string>

@@ -11,7 +11,7 @@ import android.graphics.drawable.Drawable;
 
 /** Simple line icons drawn in a 24x24 box, so the app ships no image assets. */
 final class LineIcon extends Drawable {
-    static final int GRID = 0, PLAY = 1, SLIDERS = 2, WIFI = 3, WIFI_OFF = 4, ETHERNET = 5, PALETTE = 6, CHECK = 7, GEAR = 8;
+    static final int GRID = 0, PLAY = 1, SLIDERS = 2, WIFI = 3, WIFI_OFF = 4, ETHERNET = 5, PALETTE = 6, CHECK = 7, GEAR = 8, CHEVRON_LEFT = 9, CHEVRON_RIGHT = 10, MOVE = 11;
 
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -126,6 +126,36 @@ final class LineIcon extends Drawable {
                 }
                 c.drawCircle(12f, 12f, 6.4f, stroke);
                 c.drawCircle(12f, 12f, 2.6f, stroke);
+                break;
+            case CHEVRON_LEFT:
+            case CHEVRON_RIGHT:
+                stroke.setStrokeWidth(2.6f);
+                path.reset();
+                if (kind == CHEVRON_LEFT) {
+                    path.moveTo(14.5f, 6f);
+                    path.lineTo(8.5f, 12f);
+                    path.lineTo(14.5f, 18f);
+                } else {
+                    path.moveTo(9.5f, 6f);
+                    path.lineTo(15.5f, 12f);
+                    path.lineTo(9.5f, 18f);
+                }
+                c.drawPath(path, stroke);
+                stroke.setStrokeWidth(1.8f);
+                break;
+            case MOVE:
+                // Left-right double arrow.
+                stroke.setStrokeWidth(2.2f);
+                c.drawLine(3.5f, 12f, 20.5f, 12f, stroke);
+                path.reset();
+                path.moveTo(7.5f, 8f);
+                path.lineTo(3.5f, 12f);
+                path.lineTo(7.5f, 16f);
+                path.moveTo(16.5f, 8f);
+                path.lineTo(20.5f, 12f);
+                path.lineTo(16.5f, 16f);
+                c.drawPath(path, stroke);
+                stroke.setStrokeWidth(1.8f);
                 break;
             case CHECK:
                 stroke.setStrokeWidth(2.4f);

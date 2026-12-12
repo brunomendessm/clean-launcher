@@ -67,7 +67,6 @@ public class MainActivity extends Activity {
     private static final int REQ_TV = 7;
     /** "Continue watching" cards: five per screen width. */
     private static final int CONT_W = (1920 - 2 * 96 - 4 * 32) / 5, CONT_H = CONT_W * 9 / 16;
-    private static final String PLAY_STORE = "com.android.vending";
 
     /** First-run favourites: shown only if installed. Users change them from the app menu. */
     private static final String[] DEFAULT_FAVORITES = {
@@ -101,6 +100,8 @@ public class MainActivity extends Activity {
     private ArtLoader artLoader;
     private String contSignature = null;
     private boolean userAskedTv;
+    private String movingPkg;
+    private int swallowKeyUp;
     private final java.util.concurrent.ExecutorService worker = java.util.concurrent.Executors.newSingleThreadExecutor();
     private FrameLayout sidePages;
     private View sidePage;
@@ -237,6 +238,11 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         while (popOverlay()) { }
+        if (movingPkg != null) {
+            movingPkg = null;
+            appsTitle.setText(R.string.apps);
+            fillFavorites(null);
+        }
         favScroll.scrollTo(0, 0);
         contScroll.scrollTo(0, 0);
         homeScroll.scrollTo(0, 0);
@@ -267,7 +273,7 @@ public class MainActivity extends Activity {
         shadow(clock, 28);
         home.addView(clock, at(px(MARGIN - 6), px(140), WRAP, WRAP));
 
-        // Top-right bar: "Apps", Play Store, settings (opens the side panel) and the network indicator.
+        // Top-right bar: "Apps", settings (opens the side panel) and the network indicator.
         // All bare and monochrome with a soft shadow; the focused one gets a white backdrop.
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
@@ -275,9 +281,6 @@ public class MainActivity extends Activity {
         bar.setClipChildren(false);
         bar.setClipToPadding(false);
         bar.addView(pill(getString(R.string.apps), v -> showAllApps()), new LinearLayout.LayoutParams(WRAP, px(BAR_H)));
-        if (launchIntent(PLAY_STORE) != null) {
-            bar.addView(roundButton(new LineIcon(LineIcon.PLAY, 0xE6FFFFFF), label(PLAY_STORE), v -> launch(PLAY_STORE)), barGap());
-        }
         bar.addView(roundButton(new LineIcon(LineIcon.GEAR, 0xE6FFFFFF), getString(R.string.settings), v -> showSidePanel()),
                 barGap());
         netIcon = new LineIcon(LineIcon.WIFI, 0xE6FFFFFF);
@@ -796,7 +799,16 @@ public class MainActivity extends Activity {
             return true;
         });
 
-        col.addView(card, new LinearLayout.LayoutParams(px(w), px(h)));
+        if (!inGrid && pkg.equals(movingPkg)) {
+            FrameLayout holder = new FrameLayout(this);
+            holder.setClipChildren(false);
+            holder.setClipToPadding(false);
+            holder.addView(card, new FrameLayout.LayoutParams(MATCH, MATCH));
+            decorateMoving(holder, card, pkg);
+            col.addView(holder, new LinearLayout.LayoutParams(px(w), px(h)));
+        } else {
+            col.addView(card, new LinearLayout.LayoutParams(px(w), px(h)));
+        }
         if (inGrid) {
             LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(px(w), WRAP);
             nl.topMargin = px(16);
@@ -898,15 +910,9 @@ public class MainActivity extends Activity {
         final int idx = favs.indexOf(pkg);
         List<String> names = new ArrayList<>();
         List<Runnable> actions = new ArrayList<>();
-        if (idx >= 0 && !inGrid) {
-            if (idx > 0) {
-                names.add(getString(R.string.move_left));
-                actions.add(() -> move(pkg, -1));
-            }
-            if (idx < favs.size() - 1) {
-                names.add(getString(R.string.move_right));
-                actions.add(() -> move(pkg, 1));
-            }
+        if (idx >= 0 && !inGrid && favs.size() > 1) {
+            names.add(getString(R.string.reorder));
+            actions.add(() -> startReorder(pkg));
         }
         if (idx >= 0) {
             names.add(getString(R.string.remove_from_home));
@@ -1344,6 +1350,90 @@ public class MainActivity extends Activity {
 
     private void saveFavorites(List<String> favs) {
         prefs().edit().putString(KEY_FAVORITES, TextUtils.join(",", favs)).apply();
+    }
+
+    // ---------------------------------------------------------------- reorder mode
+
+    /** Enters reorder mode: left/right move this app through the list, OK or Back finish. */
+    private void startReorder(String pkg) {
+        movingPkg = pkg;
+        android.text.SpannableString t = new android.text.SpannableString(
+                getString(R.string.apps) + "   " + getString(R.string.reorder_hint));
+        int from = getString(R.string.apps).length();
+        t.setSpan(new android.text.style.RelativeSizeSpan(0.8f), from, t.length(), 0);
+        t.setSpan(new android.text.style.ForegroundColorSpan(0x99FFFFFF), from, t.length(), 0);
+        appsTitle.setText(t);
+        fillFavorites(pkg);
+    }
+
+    private void stopReorder() {
+        if (movingPkg == null) return;
+        String pkg = movingPkg;
+        movingPkg = null;
+        appsTitle.setText(R.string.apps);
+        fillFavorites(pkg);
+    }
+
+    /** While reordering, the remote's arrows move the app instead of the focus. */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        int code = e.getKeyCode();
+        if (e.getAction() == KeyEvent.ACTION_UP && code == swallowKeyUp) {
+            swallowKeyUp = 0;
+            return true;
+        }
+        if (movingPkg != null) {
+            boolean ok = code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
+                    || code == KeyEvent.KEYCODE_NUMPAD_ENTER || code == KeyEvent.KEYCODE_BACK;
+            boolean arrow = code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT
+                    || code == KeyEvent.KEYCODE_DPAD_UP || code == KeyEvent.KEYCODE_DPAD_DOWN;
+            if (ok || arrow) {
+                if (e.getAction() == KeyEvent.ACTION_DOWN) {
+                    if (code == KeyEvent.KEYCODE_DPAD_LEFT) move(movingPkg, -1);
+                    else if (code == KeyEvent.KEYCODE_DPAD_RIGHT) move(movingPkg, 1);
+                    else if (ok && e.getRepeatCount() == 0) {
+                        swallowKeyUp = code; // don't let the release open the app or go back
+                        stopReorder();
+                    }
+                }
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
+    /** Dark layer on the cover with a chevron on each edge (mostly inside), only where the app can still go. */
+    private void decorateMoving(FrameLayout holder, FrameLayout card, String pkg) {
+        View shade = new View(this);
+        shade.setBackgroundColor(0x8C000000);
+        card.addView(shade, new FrameLayout.LayoutParams(MATCH, MATCH));
+        List<String> favs = favorites();
+        int i = favs.indexOf(pkg);
+        if (i > 0) holder.addView(chevron(LineIcon.CHEVRON_LEFT), chevronParams(Gravity.LEFT));
+        if (i >= 0 && i < favs.size() - 1) holder.addView(chevron(LineIcon.CHEVRON_RIGHT), chevronParams(Gravity.RIGHT));
+    }
+
+    private View chevron(int kind) {
+        ImageView v = new ImageView(this);
+        v.setImageDrawable(new LineIcon(kind, 0xFF111118));
+        int p = px(8);
+        v.setPadding(p, p, p, p);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(0xF2FFFFFF);
+        v.setBackground(bg);
+        v.setElevation(px(30)); // above the zoomed card
+        return v;
+    }
+
+    private FrameLayout.LayoutParams chevronParams(int side) {
+        int size = px(44);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(size, size, Gravity.CENTER_VERTICAL | side);
+        // The focused card is zoomed 10% (its edges move ~13 px out); sit ~10 px past that edge, the rest inside.
+        int out = Math.round(px(CARD_W) * 0.05f) + px(10);
+        if (side == Gravity.LEFT) lp.leftMargin = -out;
+        else lp.rightMargin = -out;
+        return lp;
     }
 
     private void move(String pkg, int delta) {
