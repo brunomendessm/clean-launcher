@@ -3,7 +3,7 @@
 A tiny, fast home screen for Android TV. No ads, no tracking. The internet is used only to download
 cover art for *Continue watching*.
 
-![Home screen](docs/home-0.2.0-2.png)
+![Home screen](docs/home-0.2.0-3.png)
 
 - **~175 KB APK**, plain Java, zero libraries (two thirds of the size is the TV banner image).
   Runs smoothly on low-end sticks.
