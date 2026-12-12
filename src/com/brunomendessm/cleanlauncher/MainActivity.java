@@ -12,6 +12,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
@@ -179,6 +180,8 @@ public class MainActivity extends Activity {
         buildHeader();
         buildContinue();
         buildFavorites();
+        // The background is its own hardware layer below the window (AuroraView); the window needs alpha to show it.
+        getWindow().setFormat(PixelFormat.TRANSLUCENT);
         setContentView(root);
         // Continue-watching row focused: show the bottom of the page; anything else: the top.
         root.getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {

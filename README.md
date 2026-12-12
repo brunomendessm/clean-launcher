@@ -5,11 +5,12 @@ cover art for *Continue watching*.
 
 ![Home screen](docs/home.png)
 
-- **~165 KB APK**, plain Java, zero libraries (two thirds of the size is the TV banner image).
+- **~175 KB APK**, plain Java, zero libraries (two thirds of the size is the TV banner image).
   Runs smoothly on low-end sticks.
-- **Animated background**: slowly drifting colour blobs, computed in a tiny bitmap and stretched on the GPU
-  with dithering, so dark gradients stay smooth (no banding). Pauses when another app is open and respects
-  "Remove animations".
+- **Animated background**: slowly drifting colour blobs, rendered on the GPU in its own hardware layer at
+  15 fps (more only when needed), with dithering and a faint grain so dark gradients stay smooth (no banding).
+  Moving around the home screen never redraws it. On a Mi TV Stick 4K it takes ~9% of one CPU core in total.
+  Pauses when another app is open and respects "Remove animations".
 - **Pick your background**: automatic (changes with the time of day) or one of seven palettes, plus a
   brightness slider, all with live preview.
 - **Your apps**: favourites shown with each app's TV banner, in 1 or 2 rows, ending with an *All apps* card.
@@ -23,8 +24,8 @@ cover art for *Continue watching*.
 - **Any language**: dates and times follow the system locale. UI strings in English, Portuguese and Spanish;
   translations welcome (`res/values-xx/strings.xml`).
 
-Requires Android 7.0+. *Continue watching* needs Android 8.0+, and the banding-free background Android 10+
-(older versions fall back to a plain 8-bit background).
+Requires Android 7.0+. *Continue watching* needs Android 8.0+, and the banding-free background OpenGL ES 3.0
+(devices with only ES 2.0 get an 8-bit background where faint bands can show).
 
 ## Permissions
 
