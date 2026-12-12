@@ -1027,17 +1027,6 @@ public class MainActivity extends Activity {
         return page;
     }
 
-    private TextView sideHint(LinearLayout page, int text) {
-        TextView hint = text(24, 0x99FFFFFF, regular);
-        hint.setText(text);
-        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(MATCH, WRAP);
-        hl.leftMargin = px(20);
-        hl.topMargin = -px(18);
-        hl.bottomMargin = px(16);
-        page.addView(hint, hl);
-        return hint;
-    }
-
     private void showMainPage(int focusIndex, int dir) {
         sideBack = null;
         LinearLayout page = sidePageLayout(getString(R.string.settings));
@@ -1062,37 +1051,34 @@ public class MainActivity extends Activity {
         String[] names = getResources().getStringArray(R.array.palette_names);
         int count = Math.min(names.length, AuroraView.paletteCount());
         final int saved = savedPalette();
-        final int[] mode = {saved};
         final float[] bright = {savedBrightness()};
-        final Runnable apply = () -> {
-            prefs().edit().putInt(KEY_PALETTE, mode[0]).putFloat(KEY_BRIGHTNESS, bright[0]).apply();
-            showMainPage(1, -1);
-        };
-        sideBack = () -> {
-            aurora.setMode(savedPalette());
-            aurora.setBrightness(savedBrightness());
-            showMainPage(1, -1);
-        };
+        sideBack = () -> showMainPage(1, -1);
 
         LinearLayout page = sidePageLayout(getString(R.string.background));
-        sideHint(page, R.string.background_hint);
-        // Brightness first and focused: adjusting it never passes through (and previews) other palettes.
-        View brightness = slider(getString(R.string.brightness), bright, v -> aurora.setBrightness(v), apply);
+        // Brightness first and focused: adjusting it never passes through other palettes.
+        View brightness = slider(getString(R.string.brightness), bright, v -> {
+            aurora.setBrightness(v);
+            prefs().edit().putFloat(KEY_BRIGHTNESS, v).apply();
+        }, () -> showMainPage(1, -1));
         LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(MATCH, WRAP);
         sl.bottomMargin = px(12);
         page.addView(brightness, sl);
+
+        final List<View> rows = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             final int m = i;
             GradientDrawable dot = new GradientDrawable(GradientDrawable.Orientation.TL_BR, AuroraView.previewColors(i));
             dot.setShape(GradientDrawable.OVAL);
             dot.setStroke(Math.max(1, px(2)), 0x33FFFFFF);
-            View option = option(names[i], dot, i == saved, v -> apply.run());
+            final View option = option(names[i], dot, i == saved, true, v -> showMainPage(1, -1));
             option.setOnFocusChangeListener(chain(option.getOnFocusChangeListener(), (v, has) -> {
-                if (has) {
-                    mode[0] = m;
-                    aurora.setMode(m);
-                }
+                if (!has) return;
+                // Selecting a palette applies and saves it; the check follows.
+                aurora.setMode(m);
+                prefs().edit().putInt(KEY_PALETTE, m).apply();
+                for (View r : rows) ((View) r.getTag()).setVisibility(r == option ? View.VISIBLE : View.GONE);
             }));
+            rows.add(option);
             page.addView(option, new LinearLayout.LayoutParams(MATCH, WRAP));
         }
         showSidePage(page, brightness, dir);
@@ -1165,8 +1151,15 @@ public class MainActivity extends Activity {
         return option(label, dot, false, click);
     }
 
-    /** A focusable list row: optional colour dot, text, optional check mark. White background when focused. */
-    private View option(String label, final Drawable dot, boolean checked, View.OnClickListener click) {
+    private View option(String label, Drawable dot, boolean checked, View.OnClickListener click) {
+        return option(label, dot, checked, checked, click);
+    }
+
+    /**
+     * A focusable list row: optional colour dot, text, optional check mark. White background when focused.
+     * With checkable, the check always exists (hidden unless checked) and is kept in the row's tag.
+     */
+    private View option(String label, final Drawable dot, boolean checked, boolean checkable, View.OnClickListener click) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -1187,13 +1180,15 @@ public class MainActivity extends Activity {
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
         row.addView(t, new LinearLayout.LayoutParams(0, WRAP, 1f));
-        final LineIcon check = checked ? new LineIcon(LineIcon.CHECK, 0xE6FFFFFF) : null;
+        final LineIcon check = checkable ? new LineIcon(LineIcon.CHECK, 0xE6FFFFFF) : null;
         if (check != null) {
             ImageView iv = new ImageView(this);
             iv.setImageDrawable(check);
+            iv.setVisibility(checked ? View.VISIBLE : View.GONE);
             LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(px(32), px(32));
             cl.leftMargin = px(16);
             row.addView(iv, cl);
+            row.setTag(iv);
         }
         row.setFocusable(true);
         row.setOnClickListener(click);

@@ -11,7 +11,6 @@
     <string name="remove_from_home">Quitar de inicio</string>
     <string name="add_to_home">Añadir a inicio</string>
     <string name="app_info">Información de la app</string>
-    <string name="background_hint">OK para aplicar · Atrás para cancelar</string>
     <string name="brightness">Brillo</string>
     <string name="interface_title">Interfaz</string>
     <string name="app_rows">Apps en la pantalla de inicio</string>

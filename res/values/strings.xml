@@ -12,7 +12,6 @@
     <string name="remove_from_home">Remove from home</string>
     <string name="add_to_home">Add to home</string>
     <string name="app_info">App info</string>
-    <string name="background_hint">OK to apply · Back to cancel</string>
     <string name="brightness">Brightness</string>
     <string name="interface_title">Interface</string>
     <string name="app_rows">Apps on the home screen</string>
