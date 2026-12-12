@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="all_apps">Todos os apps</string>
+    <string name="apps">Apps</string>
+    <string name="android_settings">Configurações do Android</string>
+    <string name="settings">Configurações</string>
+    <string name="background">Fundo</string>
+    <string name="network">Rede</string>
+    <string name="move_left">Mover para a esquerda</string>
+    <string name="move_right">Mover para a direita</string>
+    <string name="remove_from_home">Remover da tela inicial</string>
+    <string name="add_to_home">Adicionar à tela inicial</string>
+    <string name="app_info">Informações do app</string>
+    <string name="background_hint">OK para aplicar · Voltar para cancelar</string>
+    <string name="brightness">Brilho</string>
+    <string name="interface_title">Interface</string>
+    <string name="app_rows">Apps na tela inicial</string>
+    <string name="one_row">1 linha</string>
+    <string name="two_rows">2 linhas</string>
+    <string name="continue_watching">Continuar assistindo</string>
+    <string name="show_on_home">Mostrar na tela inicial</string>
+    <string name="allow_access">Permitir acesso</string>
+    <string name="allow_continue_hint">Para mostrar aqui o que você estava assistindo nos seus apps.</string>
+    <string name="season_episode">T%1$s · E%2$s</string>
+    <string-array name="palette_names">
+        <item>Automático (muda com a hora)</item>
+        <item>Aurora</item>
+        <item>Oceano</item>
+        <item>Pôr do sol</item>
+        <item>Floresta</item>
+        <item>Rosa</item>
+        <item>Grafite</item>
+        <item>Amanhecer</item>
+    </string-array>
+</resources>
